@@ -3,8 +3,8 @@
 # 需求：已越獄（WinterBreak）並安裝 KUAL + FBInk
 # 放置位置：/mnt/us/calendar/calendar.sh
 
-# === 請修改成你的 GitHub Pages 網址 ===
-BASE_URL="https://你的GitHub帳號.github.io/kindle-calendar"
+# === GitHub Pages 網址 ===
+BASE_URL="https://performa5200.github.io/kindle-calendar"
 IMG_URL="${BASE_URL}/kindle_full.png"
 
 # 更新間隔（秒）：預設 900 秒 = 15 分鐘
