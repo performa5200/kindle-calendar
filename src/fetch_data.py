@@ -31,6 +31,7 @@ CITY_DISPLAY = "桃園市"
 
 WEEKDAYS_ZH = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
 WEEKDAYS_SHORT = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
+MONTHS_ZH = ["", "一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"]
 
 # 簡體轉繁體（lunar-python 內建部分簡體字）
 S2T = str.maketrans({
@@ -404,6 +405,9 @@ def build_payload(demo: bool = False) -> dict:
 
     return {
         "date_str": f"{now.year}年{now.month:02d}月{now.day:02d}日",
+        "year_month_zh": f"{now.year}年 {MONTHS_ZH[now.month]}",
+        "month_num": f"{now.month} 月",
+        "day_num": str(now.day),
         "weekday": WEEKDAYS_ZH[now.weekday()],
         "city": CITY_DISPLAY,
         "time_str": now.strftime("%H:%M"),

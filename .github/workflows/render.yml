@@ -2,8 +2,8 @@ name: Render Kindle Calendar
 
 on:
   schedule:
-    # 每 15 分鐘自動更新一次（UTC 時間）
-    - cron: "*/15 * * * *"
+    # 每 2 小時自動更新一次（整點，UTC+8 對應 00/02/04/.../22 時）
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
