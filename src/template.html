@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Kindle 橫式電子日曆 · 1448×1072</title>
+<style>
+  :root{--g0:#000;--g1:#222;--g2:#444;--g3:#666;--g4:#888;--g5:#aaa;--g6:#ccc;--g7:#e8e8e8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1448px;height:1072px;overflow:hidden;background:#fff;color:#000}
+
+  #board{
+    width:1448px;height:1072px;background:#fff;
+    padding:37px 68px 28px;
+    display:flex;flex-direction:column;
+    font-family:"Noto Serif CJK TC","Noto Serif TC","Source Han Serif TC",Georgia,serif;
+  }
+  .hd{display:flex;justify-content:space-between;align-items:baseline}
+  .hd .d{font-weight:700;font-size:38px;color:var(--g0)}
+  .hd .w{font-weight:500;font-size:30px;color:var(--g3)}
+  .rule{border-top:7px solid var(--g0);margin-top:14px}
+  .rule2{border-top:1.5px solid var(--g4);margin-top:6px}
+
+  .main{display:flex;align-items:center;justify-content:space-between;height:314px}
+  .time{font-weight:800;font-size:300px;line-height:1;letter-spacing:-7px;margin-left:-8px;color:var(--g0);font-variant-numeric:tabular-nums}
+  body.mode-base .time{visibility:hidden}
+
+  .side{display:flex;align-items:center;gap:36px}
+  .moonbox{text-align:center}
+  .moonbox .mcanvas{display:inline-flex;margin:0 auto 10px}
+  .moonbox .a{font-weight:700;font-size:25px;color:var(--g1)}
+  .moonbox .b{font-weight:600;font-size:20px;color:var(--g2);margin-top:3px}
+  .moonbox .c{font-weight:400;font-size:17px;color:var(--g4);margin-top:3px}
+
+  .lunar{display:flex;flex-direction:row-reverse;gap:14px;align-items:flex-start}
+  .lunar>div{writing-mode:vertical-rl;font-weight:700;font-size:71px;line-height:1.05;letter-spacing:7px;color:#333}
+  .lunar>small{writing-mode:vertical-rl;font-weight:600;font-size:23px;letter-spacing:4px;color:#333;margin-top:20px}
+
+  .lbl{display:flex;align-items:center;gap:20px;font-weight:600;font-size:23px;color:var(--g3);letter-spacing:3px}
+  .lbl::after{content:"";flex:1;border-top:1.5px solid var(--g6)}
+  .lbl.dark{color:var(--g1);font-size:28px}
+  .lbl.dark::after{border-color:var(--g1)}
+
+  .wx{display:flex;align-items:center;gap:30px;margin:14px 0 12px}
+  .wx .t{font-weight:800;font-size:147px;line-height:1;letter-spacing:-4px;color:var(--g0)}
+  .wx .c{font-weight:700;font-size:56px;color:var(--g1)}
+  .wx .r{font-weight:500;font-size:30px;color:var(--g3);margin-top:3px}
+  .stats{
+    margin-left:auto;display:grid;grid-template-columns:repeat(3,auto);
+    column-gap:42px;row-gap:12px;border-left:1.5px solid var(--g5);padding-left:40px
+  }
+  .stats div{display:flex;flex-direction:column}
+  .stats i{font-style:normal;font-family:"Noto Sans CJK TC","Noto Sans TC",sans-serif;font-weight:500;font-size:18px;color:var(--g4);letter-spacing:3px}
+  .stats b{font-weight:700;font-size:32px;color:var(--g1)}
+  .stats b small{font-size:21px;color:var(--g3);font-weight:500;margin-left:6px}
+
+  .bar{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--g7);color:var(--g1);
+    padding:16px 28px;margin-top:8px;border-left:8px solid var(--g4)
+  }
+  .bar .a{font-weight:700;font-size:32px;letter-spacing:1.5px}
+  .bar .b{font-weight:500;font-size:24px;color:var(--g3)}
+
+  .ft{display:flex;justify-content:space-between;font-size:18px;color:var(--g5);margin-top:auto}
+  body.mode-base #ft-bat{visibility:hidden}
+</style>
+</head>
+<body>
+<div id="board">
+  <div class="hd"><span class="d" id="hd-date"></span><span class="w" id="hd-city"></span></div>
+  <div class="rule"></div><div class="rule2"></div>
+
+  <div class="main">
+    <div class="time" id="main-time"></div>
+    <div class="side">
+      <div class="moonbox">
+        <span class="mcanvas" id="moon-canvas"></span>
+        <div class="a" id="moon-name"></div>
+        <div class="b" id="moon-full"></div>
+        <div class="c" id="moon-rise"></div>
+      </div>
+      <div class="lunar">
+        <div id="lunar-main"></div>
+        <small id="lunar-sub"></small>
+      </div>
+    </div>
+  </div>
+
+  <div class="lbl dark">天氣</div>
+  <div class="wx">
+    <span id="wx-icon" style="display:inline-flex"></span>
+    <div class="t" id="wx-temp"></div>
+    <div>
+      <div class="c" id="wx-cond"></div>
+      <div class="r" id="wx-range"></div>
+    </div>
+    <div class="stats">
+      <div><i>降雨</i><b id="st-rain"></b></div>
+      <div><i>濕度</i><b id="st-hum"></b></div>
+      <div><i>風</i><b id="st-wind"></b></div>
+      <div><i>體感</i><b id="st-feels"></b></div>
+      <div><i>空品</i><b id="st-aqi"></b></div>
+      <div><i>日出／落</i><b id="st-sun"></b></div>
+    </div>
+  </div>
+
+  <div class="lbl">未來 24 小時</div>
+  <div id="chart"></div>
+
+  <div class="bar">
+    <span class="a" id="bar-advice"></span>
+    <span class="b" id="bar-tmr"></span>
+  </div>
+
+  <div class="ft">
+    <span id="ft-upd"></span>
+    <span id="ft-cnt"></span>
+    <span id="ft-bat"></span>
+  </div>
+</div>
+
+<!-- __INJECT_DATA__ -->
+
+<script>
+const D = window.__DATA__;
+if (new URLSearchParams(location.search).get('mode') === 'base') {
+  document.body.classList.add('mode-base');
+}
+
+// 填入文字資料
+document.getElementById('hd-date').textContent = D.date_str;
+document.getElementById('hd-city').textContent = `${D.weekday} · ${D.city}`;
+document.getElementById('main-time').textContent = D.time_str;
+document.getElementById('lunar-main').textContent = D.lunar.lunar_text;
+document.getElementById('lunar-sub').textContent = D.lunar.lunar_sub;
+document.getElementById('moon-name').textContent = D.moon.name;
+document.getElementById('moon-full').textContent = D.moon.full_note;
+document.getElementById('moon-rise').textContent = D.moon.moonrise;
+
+const W = D.weather;
+document.getElementById('wx-temp').textContent = `${W.temp}°`;
+document.getElementById('wx-cond').textContent = W.cond;
+document.getElementById('wx-range').textContent = `今日 ${W.tmin}° – ${W.tmax}°`;
+document.getElementById('st-rain').textContent = `${W.rain}%`;
+document.getElementById('st-hum').textContent = `${W.humidity}%`;
+document.getElementById('st-wind').innerHTML = `${W.wind_dir}<small>${W.wind_lvl}</small>`;
+document.getElementById('st-feels').textContent = `${W.feels}°`;
+document.getElementById('st-aqi').innerHTML = `${W.aqi}<small>${W.aqi_label}</small>`;
+document.getElementById('st-sun').innerHTML = `${W.sunrise}<small>${W.sunset}</small>`;
+document.getElementById('bar-advice').textContent = W.advice;
+document.getElementById('bar-tmr').textContent = W.tomorrow;
+document.getElementById('ft-upd').textContent = `天氣更新 ${D.updated_str} · ${W.source}`;
+document.getElementById('ft-cnt').textContent =
+  `距${D.lunar.next_term_name} ${D.lunar.days_to_next_term} 天 · 距元旦 ${D.lunar.days_to_yuandan} 天 · 今年剩 ${D.lunar.days_left_year} 天 · 距春節 ${D.lunar.days_to_cny} 天`;
+document.getElementById('ft-bat').textContent = D.battery && D.battery !== '—' ? `電量 ${D.battery}` : '';
+
+// 天氣圖示（灰階線條風格）
+function weatherIcon(name, s) {
+  let rays = '';
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    rays += `<line x1="${(32 + Math.cos(a) * 18).toFixed(1)}" y1="${(32 + Math.sin(a) * 18).toFixed(1)}" x2="${(32 + Math.cos(a) * 24).toFixed(1)}" y2="${(32 + Math.sin(a) * 24).toFixed(1)}"/>`;
+  }
+  const cloudPath = `<path d="M21 50h27a11 11 0 0 0 1-22 14 14 0 0 0-26.5 3.5A9.3 9.3 0 0 0 21 50z" fill="#fff"/>`;
+  if (name === 'sun') {
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" stroke="#222" stroke-width="3.2" stroke-linecap="round"><circle cx="32" cy="32" r="12"/>${rays}</svg>`;
+  }
+  if (name === 'pcloud') {
+    let sr = '';
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      sr += `<line x1="${(24 + Math.cos(a) * 15).toFixed(1)}" y1="${(22 + Math.sin(a) * 15).toFixed(1)}" x2="${(24 + Math.cos(a) * 20).toFixed(1)}" y2="${(22 + Math.sin(a) * 20).toFixed(1)}"/>`;
+    }
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><g stroke="#777"><circle cx="24" cy="22" r="9.5"/>${sr}</g>${cloudPath}</svg>`;
+  }
+  if (name === 'cloud') {
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" stroke="#222" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 48h32a12 12 0 0 0 1-24 15 15 0 0 0-28.5 3.5A10 10 0 0 0 16 48z" fill="#fff"/></svg>`;
+  }
+  if (name === 'fog') {
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" stroke="#444" stroke-width="3.2" stroke-linecap="round"><line x1="12" y1="22" x2="52" y2="22"/><line x1="16" y1="32" x2="48" y2="32" stroke="#777"/><line x1="10" y1="42" x2="54" y2="42"/><line x1="20" y1="52" x2="44" y2="52" stroke="#777"/></svg>`;
+  }
+  if (name === 'storm') {
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 40h28a10 10 0 0 0 1-20 13 13 0 0 0-25 3A8.5 8.5 0 0 0 18 40z" fill="#fff"/><polyline points="34,40 28,50 35,50 30,60" stroke="#222" stroke-width="3.4"/><line x1="20" y1="46" x2="17" y2="54" stroke="#666"/><line x1="44" y1="46" x2="41" y2="54" stroke="#666"/></svg>`;
+  }
+  // rain
+  return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 41h28a10 10 0 0 0 1-20 13 13 0 0 0-25 3A8.5 8.5 0 0 0 18 41z" fill="#fff"/><g stroke="#555"><line x1="22" y1="47" x2="19" y2="56"/><line x1="33" y1="47" x2="30" y2="56"/><line x1="44" y1="47" x2="41" y2="56"/></g></svg>`;
+}
+document.getElementById('wx-icon').innerHTML = weatherIcon(W.icon, 130);
+
+// 擬真灰階月相（無外圈描邊、3D 球面光照＋月海＋柔和隕石坑＋灰階過渡）
+function renderMoon(el, s, k, waxing) {
+  const dpr = 3, N = Math.round(s * dpr);
+  const cv = document.createElement('canvas');
+  cv.width = N; cv.height = N;
+  cv.style.width = s + 'px'; cv.style.height = s + 'px'; cv.style.display = 'block';
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(N, N), d = img.data;
+
+  const hash = (x, y) => { let h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+  const noise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), e = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v;
+  };
+  const fbm = (x, y) => noise(x, y) * 0.5 + noise(x * 2.03, y * 2.03) * 0.25 + noise(x * 4.07, y * 4.07) * 0.15 + noise(x * 8.11, y * 8.11) * 0.1;
+
+  const maria = [
+    [-0.24, -0.32, 0.28, 0.34], [-0.52, -0.04, 0.32, 0.32], [-0.42, 0.22, 0.22, 0.26],
+    [0.18, -0.34, 0.20, 0.34],  [0.34, -0.08, 0.23, 0.36],  [0.52, 0.14, 0.17, 0.30],
+    [0.36, 0.24, 0.13, 0.26],   [0.64, -0.20, 0.11, 0.36],  [-0.18, 0.34, 0.19, 0.25],
+    [-0.46, 0.38, 0.13, 0.24],  [-0.04, -0.64, 0.18, 0.24], [0.05, -0.05, 0.16, 0.18]
+  ];
+  const craters = [
+    [0.10, 0.62, 0.082, 1.15, 0.24], [-0.28, -0.08, 0.072, 1.05, 0.20], [-0.08, -0.56, 0.054, 0.90, 0.10],
+    [-0.50, -0.24, 0.050, 0.85, 0.16], [-0.44, -0.04, 0.046, 0.80, 0.14], [-0.08, 0.74, 0.095, 0.85, 0.10],
+    [0.34, 0.36, 0.060, 0.85, 0.12], [0.46, -0.38, 0.055, 0.80, 0.12], [-0.14, 0.22, 0.062, 0.75, 0.10],
+    [0.24, 0.14, 0.052, 0.78, 0.11], [-0.36, 0.48, 0.064, 0.80, 0.12], [0.54, 0.38, 0.058, 0.82, 0.12],
+    [0.18, -0.16, 0.045, 0.75, 0.10], [-0.64, 0.14, 0.065, 0.80, 0.10], [0.62, 0.02, 0.052, 0.78, 0.10]
+  ];
+  let seed = 42;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 52; i++) {
+    const a = rnd() * Math.PI * 2, rad = Math.sqrt(rnd()) * 0.88;
+    craters.push([Math.cos(a) * rad, Math.sin(a) * rad, 0.018 + rnd() * 0.036, 0.55 + rnd() * 0.45, 0.06 + rnd() * 0.08]);
+  }
+
+  const alpha = Math.acos(Math.max(-1, Math.min(1, 2 * k - 1)));
+  let lx = (waxing ? 1 : -1) * Math.sin(alpha), ly = -0.12, lz = Math.cos(alpha);
+  const ll = Math.hypot(lx, ly, lz); lx /= ll; ly /= ll; lz /= ll;
+
+  const R = N * 0.475, cx = N / 2, cy = N / 2;
+  const smooth = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+
+  for (let py = 0; py < N; py++) {
+    for (let px = 0; px < N; px++) {
+      const dx = (px - cx) / R, dy = (py - cy) / R, r2 = dx * dx + dy * dy;
+      const idx = (py * N + px) * 4;
+      if (r2 > 1.04) { d[idx + 3] = 0; continue; }
+      const r = Math.sqrt(r2);
+      const edgeA = 1 - smooth(0.985, 1.015, r);
+      if (edgeA <= 0) { d[idx + 3] = 0; continue; }
+
+      const nx = dx / Math.max(1, r), ny = dy / Math.max(1, r);
+      const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+
+      const u = nx * 4.2 + 5, v = ny * 4.2 + 5;
+      const n1 = fbm(u, v), n2 = fbm(u * 2.8 + 11, v * 2.8 + 7);
+      let albedo = 0.84 + (n1 - 0.5) * 0.16 + (n2 - 0.5) * 0.10;
+
+      const warpX = (n1 - 0.5) * 0.16, warpY = (n2 - 0.5) * 0.16;
+      for (let m = 0; m < maria.length; m++) {
+        const [mx, my, mr, ms] = maria[m];
+        const md = Math.hypot(nx + warpX - mx, ny + warpY - my) / mr;
+        if (md < 1.25) albedo -= (1 - smooth(0.25, 1.15, md)) * ms * (0.75 + 0.5 * n2);
+      }
+
+      let pnx = nx, pny = ny, pnz = nz;
+      for (let c = 0; c < craters.length; c++) {
+        const [cx0, cy0, cr, cd, cb] = craters[c];
+        const cdx = nx - cx0, cdy = ny - cy0, dist = Math.hypot(cdx, cdy);
+        if (dist < cr * 1.5 && dist > 1e-5) {
+          const t = dist / cr, ux = cdx / dist, uy = cdy / dist;
+          let slope = 0;
+          if (t < 0.82) {
+            slope = -Math.pow(t / 0.82, 1.4) * 0.30 * cd;
+            albedo -= 0.065 * (1 - t / 0.82) * cd;
+          } else if (t < 1.16) {
+            const rim = (t - 0.82) / 0.34;
+            slope = Math.cos(rim * Math.PI) * 0.24 * cd;
+            albedo += cb * 0.55 * Math.sin(rim * Math.PI);
+          } else {
+            const out = (t - 1.16) / 0.34;
+            slope = (1 - out) * 0.08 * cd;
+          }
+          pnx += ux * slope; pny += uy * slope;
+        }
+      }
+      pnx += (n2 - 0.5) * 0.12; pny += (n1 - 0.5) * 0.12;
+      const pl = Math.hypot(pnx, pny, pnz); pnx /= pl; pny /= pl; pnz /= pl;
+
+      const ndotl = pnx * lx + pny * ly + pnz * lz;
+      const baseNdotl = nx * lx + ny * ly + nz * lz;
+      const term = smooth(-0.10, 0.16, baseNdotl);
+      const diffuse = Math.pow(Math.max(0, ndotl), 0.48);
+      const limb = 0.80 + 0.20 * Math.pow(nz, 0.40);
+
+      const litVal = albedo * (0.36 + 0.72 * diffuse) * limb;
+      const darkVal = 0.20 + albedo * 0.14;
+      const val = darkVal + (litVal - darkVal) * term;
+
+      const g = Math.max(28, Math.min(246, Math.round(val * 255)));
+      d[idx] = g; d[idx + 1] = g; d[idx + 2] = g; d[idx + 3] = Math.round(edgeA * 255);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  el.innerHTML = ''; el.appendChild(cv);
+}
+renderMoon(document.getElementById('moon-canvas'), 136, D.moon.illum, D.moon.waxing);
+
+// 未來 24 小時溫度折線＋淡灰降雨柱
+(function drawChart() {
+  const C = W.chart;
+  const T = C.temps, R = C.rains, H = C.labels;
+  const w = 1312, h = 187, pad = 48, n = T.length, st = (w - 2 * pad) / (n - 1);
+  const base = h - 34, barMax = 44, top = 34, bot = base - barMax - 20;
+  const tMin = Math.min(...T) - 1, tMax = Math.max(...T) + 1;
+  const span = Math.max(4, tMax - tMin);
+  const y = t => top + (tMax - t) / span * (bot - top);
+  const x = i => pad + i * st;
+
+  let s = `<svg width="${w}" height="${h}" font-family="Inter,'Noto Sans CJK TC','Noto Sans TC',sans-serif">`;
+  if (C.midnight_idx && C.midnight_idx > 0 && C.midnight_idx < n) {
+    const xm = (x(C.midnight_idx - 1) + x(C.midnight_idx)) / 2;
+    s += `<line x1="${xm}" y1="8" x2="${xm}" y2="${base}" stroke="#ccc" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+    s += `<text x="${xm + 9}" y="20" font-size="17" fill="#888">${C.midnight_label}</text>`;
+  }
+  s += `<line x1="${pad - 20}" y1="${base}" x2="${w - pad + 20}" y2="${base}" stroke="#ccc" stroke-width="1.5"/>`;
+
+  R.forEach((r, i) => {
+    const bh = Math.min(barMax, r / 100 * barMax * 1.4);
+    if (bh > 1) {
+      s += `<rect x="${x(i) - 16}" y="${base - bh}" width="32" height="${bh}" fill="#d4d4d4"/>`;
+    }
+    if (r >= 25) {
+      s += `<text x="${x(i)}" y="${base - bh - 6}" text-anchor="middle" font-size="16" fill="#888">${r}%</text>`;
+    }
+  });
+
+  s += `<polyline fill="none" stroke="#333" stroke-width="3.5" stroke-linejoin="round" points="${T.map((t, i) => x(i) + ',' + y(t)).join(' ')}"/>`;
+  T.forEach((t, i) => {
+    s += i === 0
+      ? `<circle cx="${x(i)}" cy="${y(t)}" r="9" fill="#000"/>`
+      : `<circle cx="${x(i)}" cy="${y(t)}" r="5.5" fill="#fff" stroke="#333" stroke-width="3.5"/>`;
+    s += `<text x="${x(i)}" y="${y(t) - 17}" text-anchor="middle" font-size="${i === 0 ? 24 : 21}" font-weight="${i === 0 ? 700 : 500}" fill="${i === 0 ? '#000' : '#444'}">${t}°</text>`;
+    s += `<text x="${x(i)}" y="${h - 7}" text-anchor="middle" font-size="18" font-weight="${i === 0 ? 700 : 400}" fill="${i === 0 ? '#222' : '#888'}">${H[i]}</text>`;
+  });
+  document.getElementById('chart').innerHTML = s + '</svg>';
+})();
+</script>
+</body>
+</html>
