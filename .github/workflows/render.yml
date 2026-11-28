@@ -2,8 +2,8 @@ name: Render Kindle Calendar
 
 on:
   schedule:
-    # 每 2 小時自動更新一次（整點，UTC+8 對應 00/02/04/.../22 時）
-    - cron: "0 */2 * * *"
+    # 每小時第 17 分鐘更新（避開整點 00 分 GitHub 全球排程塞車，Public repo 免費無上限；Kindle 仍每 2 小時才抓一次省電）
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
