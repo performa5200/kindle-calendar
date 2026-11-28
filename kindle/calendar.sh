@@ -1,5 +1,6 @@
 #!/bin/sh
 # Kindle Paperwhite 3 橫式電子日曆主腳本（每 2 小時自動更新＋深度休眠）
+# 退出方式：連按 3 下電源鍵（6 秒內）即可回到 Kindle 圖書館；或長按電源鍵強制重開機
 BASE_URL="https://performa5200.github.io/kindle-calendar"
 IMG_URL="${BASE_URL}/kindle_full.png"
 INTERVAL=7200
@@ -27,6 +28,18 @@ if [ -f "$PID_FILE" ]; then
 fi
 echo "$$" > "$PID_FILE"
 
+# 偵測電源鍵對應的 Linux input 裝置（供「連按 3 下電源鍵退出」使用）
+find_power_dev() {
+  DEV=$(awk '
+    /^N: Name=/ { match_pwr = (tolower($0) ~ /pwr|power|button|keypad|mxckpd|bd7181/) }
+    /^H: Handlers=/ && match_pwr {
+      for (i=1; i<=NF; i++) if ($i ~ /^event[0-9]+$/) { print "/dev/input/" $i; exit }
+    }
+  ' /proc/bus/input/devices 2>/dev/null)
+  [ -c "$DEV" ] && echo "$DEV" || echo "/dev/input/event0"
+}
+PWR_DEV=$(find_power_dev)
+
 UI_STOPPED=0
 
 stop_ui() {
@@ -41,8 +54,10 @@ stop_ui() {
 }
 
 restore_ui() {
-  log "退出電子日曆模式"
+  log "退出電子日曆模式，返回圖書館"
   rm -f "$PID_FILE"
+  [ -x "$FBINK" ] && "$FBINK" -y 2 -m "Returning to Kindle Library..."
+  lipc-set-prop com.lab126.cmd wirelessEnable 1 2>/dev/null
   if [ "$UI_STOPPED" -eq 1 ]; then
     start lab126_gui 2>/dev/null || initctl start lab126_gui 2>/dev/null
     start framework 2>/dev/null || initctl start framework 2>/dev/null || /etc/init.d/framework start 2>/dev/null
@@ -51,6 +66,20 @@ restore_ui() {
   exit 0
 }
 trap restore_ui INT TERM
+
+# 第 1 下電源鍵喚醒後，6 秒內若再按 2 下電源鍵（共 3 下）即回傳 0 並退出
+wait_two_more_presses() {
+  [ -c "$PWR_DEV" ] || return 1
+  # 32-bit ARM input_event 為 16 bytes；每次按下+放開約 64 bytes，2 次 = 128 bytes
+  dd if="$PWR_DEV" of=/dev/null bs=64 count=2 2>/dev/null &
+  DD_PID=$!
+  ( sleep 6; kill "$DD_PID" 2>/dev/null ) &
+  TIMER_PID=$!
+  wait "$DD_PID"
+  RC=$?
+  kill "$TIMER_PID" 2>/dev/null
+  return "$RC"
+}
 
 wait_wifi() {
   lipc-set-prop com.lab126.cmd wirelessEnable 1 2>/dev/null
@@ -84,7 +113,6 @@ fetch_and_draw() {
     return 1
   fi
 
-  # 連上 Wi-Fi 後等 2 秒讓 DNS 穩定
   sleep 2
   TS=$(date +%s)
   if curl -kfsSL --connect-timeout 15 --max-time 30 "${IMG_URL}?t=${TS}" -o "${IMG_FILE}.tmp"; then
@@ -104,14 +132,14 @@ fetch_and_draw() {
   fi
 }
 
-log "啟動電子日曆模式 (PID=$$)"
+log "啟動電子日曆模式 (PID=$$, PWR=$PWR_DEV)"
 
-# 第一次先抓圖成功才關閉觸控介面，避免一開始就卡住
 if ! fetch_and_draw; then
   [ -x "$FBINK" ] && "$FBINK" -y 2 -m "Calendar download failed. Check Wi-Fi."
   restore_ui
 fi
 
+REM=$INTERVAL
 while true; do
   if [ -f "$STOP_FILE" ]; then
     rm -f "$STOP_FILE"
@@ -119,9 +147,24 @@ while true; do
   fi
 
   if command -v rtcwake >/dev/null 2>&1; then
+    BEFORE=$(date +%s)
+    sleep 1
+    rtcwake -m mem -s "$REM"
+    AFTER=$(date +%s)
+    ELAPSED=$((AFTER - BEFORE))
+
+    # 若提前被喚醒（未滿休眠時間），代表按了第 1 下電源鍵
+    if [ "$ELAPSED" -lt $((REM - 30)) ]; then
+      if wait_two_more_presses; then
+        log "偵測到連按 3 下電源鍵"
+        restore_ui
+      fi
+      # 若只是誤觸 1 下，繼續睡完剩下時間（不浪費電開 Wi-Fi）
+      REM=$((REM - ELAPSED))
+      [ "$REM" -lt 30 ] && REM=30
+      continue
+    fi
     sleep 2
-    rtcwake -m mem -s "$INTERVAL"
-    sleep 3
   else
     sleep "$INTERVAL"
   fi
@@ -132,4 +175,5 @@ while true; do
   fi
 
   fetch_and_draw
+  REM=$INTERVAL
 done
